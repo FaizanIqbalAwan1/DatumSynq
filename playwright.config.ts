@@ -1,20 +1,21 @@
 import { defineConfig, devices } from '@playwright/test';
 import dotenv from 'dotenv';
+import { env } from './src/config/env';
 
 dotenv.config();
 
-const baseURL = process.env.BASE_URL?.trim() || 'https://app.staging.datumsynq.dev';
+const chromium = { ...devices['Desktop Chrome'] };
 
 export default defineConfig({
   testDir: './tests',
-  fullyParallel: true,
+  fullyParallel: false,
+  workers: 1,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 1 : 0,
-  timeout: 60_000,
+  timeout: 180_000,
   expect: { timeout: 15_000 },
   reporter: [['list'], ['html', { open: 'never' }]],
   use: {
-    baseURL,
     trace: 'on-first-retry',
     screenshot: 'only-on-failure',
     video: 'retain-on-failure',
@@ -23,8 +24,24 @@ export default defineConfig({
   },
   projects: [
     {
-      name: 'chromium',
-      use: { ...devices['Desktop Chrome'] },
+      name: 'gate',
+      testMatch: /access-code\.spec\.ts/,
+      use: { ...chromium, baseURL: env.userBaseURL },
+    },
+    {
+      name: 'sign-in',
+      testMatch: /tests\/login\.spec\.ts/,
+      use: { ...chromium, baseURL: env.userBaseURL },
+    },
+    {
+      name: 'user',
+      testMatch: /user\/.*\.spec\.ts/,
+      use: { ...chromium, baseURL: env.userBaseURL },
+    },
+    {
+      name: 'admin',
+      testMatch: /admin\/.*\.spec\.ts/,
+      use: { ...chromium, baseURL: env.adminBaseURL },
     },
   ],
 });

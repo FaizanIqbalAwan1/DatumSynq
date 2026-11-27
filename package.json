@@ -2,11 +2,13 @@
   "name": "datumsynq-ui-tests",
   "version": "0.1.0",
   "private": true,
-  "description": "Playwright page-object tests for the DatumSynq staging app, starting with the access-code gate and sign-in.",
+  "description": "Playwright page-object tests for the DatumSynq staging user app and admin console.",
   "scripts": {
     "test": "playwright test",
-    "test:login": "playwright test tests/login.spec.ts",
-    "test:access": "playwright test tests/access-code.spec.ts",
+    "test:login": "playwright test --project=sign-in",
+    "test:access": "playwright test --project=gate",
+    "test:user": "playwright test --project=user",
+    "test:admin": "playwright test --project=admin",
     "report": "playwright show-report"
   },
   "devDependencies": {

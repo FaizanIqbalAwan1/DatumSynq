@@ -1,12 +1,28 @@
-# DatumSynq UI tests
+# DatumSynq staging tests
 
-Playwright tests for the DatumSynq staging app. This slice covers how a person signs in:
+Playwright tests for the DatumSynq staging user app and admin console. Specs call page methods. Selectors live in `src/pages`.
 
-1. Enter the staging access code (`786858`).
-2. Sign in with email and password on **Welcome back**.
-3. Land in the signed-in app (this account opens **Passport**, with the main menu and user menu).
+Sign-in is the same on both apps: the access code `786858`, then email and password. The admin account then asks for an authenticator code.
 
-Specs call page methods such as `loginPage.signIn(...)`. Selectors stay in `src/pages`, so a label change is updated in one class.
+## What is covered
+
+| Brief | What the tests open |
+| --- | --- |
+| NIL deals | Deal list and the create wizard (terms, likeness, parties, contract, review) |
+| AI monitoring | Video monitoring, likeness protection, and AI fraud checks |
+| Rights registry | Asset list and the seven registration types |
+| Licences | Marketplace, licence requests, and licences |
+| Payouts and royalties | Earnings, amounts owed, payment setup, and agreements. Stripe test mode is checked. |
+| Billing | Current plan, plan catalog, and invoices |
+| Custom plans | Admin `/billing/custom-plans`, after the authenticator code |
+| Sales-assisted flow | Admin `/sales`, after the authenticator code |
+| Provenance and ledger | Data provenance, activity and proofs, and the account audit trail |
+
+The user account does not have a second brand party, so the tests do not send, sign, or activate a deal. They also do not start a Stripe checkout. Staging payments are test mode; a card such as `4242 4242 4242 4242` is for a later checkout test.
+
+AI fraud checks currently show **Coming soon**. The test still opens that screen.
+
+The platform admin password reaches **Admin 2FA Challenge**. Set `ADMIN_TOTP` to a current 6-digit authenticator code to continue into custom plans and sales. The shared user account has two-factor authentication turned off. Turning it on changes every later sign-in, so these tests leave it off.
 
 ## Setup
 
@@ -16,41 +32,27 @@ npx playwright install chromium
 cp .env.example .env
 ```
 
-Put the account in `.env`:
-
-| Variable | What it is |
-| --- | --- |
-| `BASE_URL` | App URL. Defaults to `https://app.staging.datumsynq.dev`. |
-| `ACCESS_CODE` | Staging gate. Defaults to `786858`. |
-| `USER_EMAIL` | Account email. |
-| `USER_PASSWORD` | Account password. |
-
-`.env` is gitignored.
+Fill in `USER_EMAIL`, `USER_PASSWORD`, `ADMIN_EMAIL`, and `ADMIN_PASSWORD`.
 
 ## Run
 
 ```bash
 npm test
-```
-
-Access-code checks run on their own. Sign-in checks run when `.env` has an email and password. They run one after another so a wrong-password check cannot trip a lockout.
-
-```bash
-npm run test:access
-npm run test:login
+npm run test:user
+npm run test:admin
 npm run report
 ```
 
-A failure saves a screenshot, a video, and a trace under `test-results/`.
+Tests run one at a time so staging does not answer with "Too many attempts". A failure saves a screenshot, a video, and a trace under `test-results/`.
 
 ## Layout
 
 ```
-playwright.config.ts     browser, timeouts, reporters
-src/config/env.ts        reads .env
-src/fixtures/test.ts     builds page objects for each test
-src/pages/               one class per screen
-tests/                   specs
+playwright.config.ts     user app and admin app
+src/config/areas.ts      one entry per screen in the test brief
+src/fixtures/signed-in.ts  signs in once, then reuses that browser
+src/pages/user           screens in the user app
+src/pages/admin          admin sign-in and the authenticator step
+tests/user               signed-in user journeys
+tests/admin              admin sign-in
 ```
-
-Add the next flow by creating a page class, registering it in `src/fixtures/test.ts`, and writing a spec that only calls page methods.

@@ -1,4 +1,5 @@
 import { expect, type Locator, type Page } from '@playwright/test';
+import { waitOutRateLimit } from '../support/rate-limit';
 
 /**
  * Shared page behaviour. Feature pages extend this and expose
@@ -9,6 +10,7 @@ export abstract class BasePage {
 
   async goto(path: string): Promise<void> {
     await this.page.goto(path, { waitUntil: 'domcontentloaded' });
+    await waitOutRateLimit(this.page);
   }
 
   protected async fill(locator: Locator, value: string): Promise<void> {
