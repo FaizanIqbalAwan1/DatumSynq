@@ -47,8 +47,19 @@ export class LoginPage extends BasePage {
   }
 
   async signIn({ email, password }: SignInInput): Promise<void> {
+    await this.submit(email, password);
+    // A click before the page script is ready sends the form as a normal request
+    // and leaves the fields in the address. Submit once more from a clean login page.
+    if (/[?&]password=/.test(this.page.url())) {
+      await this.open();
+      await this.submit(email, password);
+    }
+  }
+
+  private async submit(email: string, password: string): Promise<void> {
     await this.fill(this.emailInput, email);
     await this.fill(this.passwordInput, password);
+    await this.page.waitForLoadState('networkidle');
     await this.submitButton.click();
   }
 

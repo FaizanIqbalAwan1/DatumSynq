@@ -1,5 +1,6 @@
 import { adminAreas } from '../../src/config/areas';
 import { adminCredentials, env, hasAdminAccount } from '../../src/config/env';
+import { adminSessionTest } from '../../src/fixtures/admin-session';
 import { test } from '../../src/fixtures/test';
 
 test.describe('Admin sign-in', () => {
@@ -13,22 +14,17 @@ test.describe('Admin sign-in', () => {
     await adminLogin.signIn(email, password);
     await adminMfa.expectChallenge();
   });
+});
 
-  test('enters the console when a current authenticator code is set', async ({
-    accessCodePage,
-    adminLogin,
-    adminMfa,
-    section,
-  }) => {
-    test.skip(!env.adminTotp, 'Set ADMIN_TOTP to the current 6-digit authenticator code.');
-    const { accessCode, email, password } = adminCredentials();
-    await accessCodePage.open();
-    await accessCodePage.unlock(accessCode);
-    await adminLogin.signIn(email, password);
-    await adminMfa.submitCode(env.adminTotp);
+adminSessionTest.describe('Admin console', () => {
+  adminSessionTest.skip(
+    !hasAdminAccount() || !env.adminTotp,
+    'Set ADMIN_EMAIL, ADMIN_PASSWORD, and a current ADMIN_TOTP to open the console.',
+  );
 
-    for (const area of adminAreas) {
+  for (const area of adminAreas) {
+    adminSessionTest(`${area.brief}: ${area.heading} opens`, async ({ section }) => {
       await section.expectPath(area.path);
-    }
-  });
+    });
+  }
 });

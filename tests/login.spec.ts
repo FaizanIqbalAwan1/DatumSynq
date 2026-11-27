@@ -2,8 +2,6 @@ import { credentials, hasAccount } from '../src/config/env';
 import { test } from '../src/fixtures/test';
 
 test.describe('Sign in', () => {
-  test.describe.configure({ mode: 'serial' });
-
   test.skip(!hasAccount(), 'Set USER_EMAIL and USER_PASSWORD in .env to run sign-in.');
 
   test.beforeEach(async ({ accessCodePage, loginPage }) => {

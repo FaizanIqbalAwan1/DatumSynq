@@ -9,7 +9,9 @@
     "test:access": "playwright test --project=gate",
     "test:user": "playwright test --project=user",
     "test:admin": "playwright test --project=admin",
-    "report": "playwright show-report"
+    "report": "playwright show-report",
+    "cases": "node runner/cli.mjs",
+    "ui": "node runner/server.mjs"
   },
   "devDependencies": {
     "@playwright/test": "^1.57.0",

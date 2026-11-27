@@ -5,10 +5,11 @@ import { env } from './src/config/env';
 dotenv.config();
 
 const chromium = { ...devices['Desktop Chrome'] };
+const watch = process.env.WATCH === '1';
 
 export default defineConfig({
   testDir: './tests',
-  fullyParallel: false,
+  fullyParallel: true,
   workers: 1,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 1 : 0,
@@ -21,6 +22,7 @@ export default defineConfig({
     video: 'retain-on-failure',
     actionTimeout: 15_000,
     navigationTimeout: 30_000,
+    ...(watch ? { launchOptions: { slowMo: 250 } } : {}),
   },
   projects: [
     {
